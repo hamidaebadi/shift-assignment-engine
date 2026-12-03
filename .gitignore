@@ -1,15 +1,7 @@
-# Dependencies
 node_modules/
-
-# Build output
 dist/
-
-# Environment variables
 .env
 .env.*
-
-# Logs
+!.env.example
 *.log
-
-# OS files
 .DS_Store
