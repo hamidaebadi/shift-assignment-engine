@@ -1,9 +1,21 @@
+
 import express from "express";
+import cors from "cors";
+
+import shiftRoutes from "./api/routes/shiftRoutes.js";
+
 const app = express();
+
+app.use(cors());
 app.use(express.json());
 
 app.get("/", (req, res) => {
-  res.send("Hello World!");
+    res.json({
+        name: "Cleaning Shift Management API",
+        status: "running"
+    });
 });
-export default app;
 
+app.use("/api", shiftRoutes);
+
+export default app;

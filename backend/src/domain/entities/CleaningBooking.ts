@@ -39,6 +39,17 @@ export class CleaningBooking {
         );
     }
 
+    getCustomerDetails(): string {
+        return this.customerDetails;
+    }
+
+    getLocation(): string {
+        return this.location;
+    }
+
+    public getEndTime(): Date {
+        return this.endTime;
+    }
     public overlapsWith(otherBooking: CleaningBooking): boolean {
         return this.startTime < otherBooking.endTime && this.endTime > otherBooking.startTime;
     }
