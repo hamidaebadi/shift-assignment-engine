@@ -16,4 +16,25 @@ enum IneligiblityReason  {
     BOOKING_ALREADY_ASSIGNED,
 }
 
-export { EligiblityResult, IneligiblityReason };
+
+enum AssignmentDecisionStatus {
+    AUTO_ASSIGNED = "AUTO_ASSIGNED",
+    NEEDS_REVIEW = "NEEDS_REVIEW",
+    UNASSIGNED = "UNASSIGNED"
+}
+
+interface AssignmentDecision {
+    bookingId: number;
+    status: AssignmentDecisionStatus;
+    selectedEmployeeId: number | null;
+    candidateEmployeeIds: number[];
+    reason: string;
+}
+
+interface AssignmentPlan {
+    planningDate: Date;
+    generatedAt: Date;
+    decisions: AssignmentDecision[];
+}
+
+export { EligiblityResult, IneligiblityReason, AssignmentDecision, AssignmentDecisionStatus, AssignmentPlan };

@@ -16,6 +16,60 @@ export class Employee {
     ) { }
 
 
+    public getFirstName(): string {
+        return this._firstName;
+    }
+
+    public getLastName(): string {
+        return this._lastName;
+    }
+
+    public getMaxDailyWorkingMinutes(): number {
+        return this._maxDailyWorkingMinutes;
+    }
+
+    public assignBooking(booking: CleaningBooking): void {
+        if (!this.isActive()) {
+            throw new Error("Employee is inactive");
+        }
+
+        if (!booking.isActive()) {
+            throw new Error("Booking is not active");
+        }
+
+        if (this.hasAssignedBooking(booking.getBookingId())) {
+            throw new Error("Booking is already assigned");
+        }
+
+        if (!this.isAvailableFor(booking)) {
+            throw new Error("Employee is unavailable");
+        }
+
+        if (this.hasTimeConflict(booking)) {
+            throw new Error("Employee has a scheduling conflict");
+        }
+
+        if (!this.canHandleWorkload(booking)) {
+            throw new Error("Daily working hours limit exceeded");
+        }
+
+        this._assignments.push(booking);
+    }
+
+    public unassignBooking(bookingId: number): void {
+        this._assignments = this._assignments.filter(
+            booking => booking.getBookingId() !== bookingId
+        );
+    }
+
+    public getAssignedBookingIds(): number[] {
+        return this._assignments
+            .filter(booking => !booking.isCancelled())
+            .map(booking => booking.getBookingId());
+    }
+
+
+
     public static create(
         id: number,
         firstName: string,
@@ -60,13 +114,14 @@ export class Employee {
         this._isActive = true;
     }
 
-    public hasTimeConflict(bookingRequest: CleaningBooking): boolean {
-        for (const assignment of this._assignments) {
-            if (assignment.overlapsWith(bookingRequest)) {
-                return true;
-            }
-        }
-        return false;
+    public hasTimeConflict(
+        bookingRequest: CleaningBooking
+    ): boolean {
+        return this._assignments.some(
+            assignment =>
+                !assignment.isCancelled() &&
+                assignment.overlapsWith(bookingRequest)
+        );
     }
 
     public calculateDailyWorkload(date: Date): number {
@@ -83,17 +138,12 @@ export class Employee {
     }
 
     public canHandleWorkload(booking: CleaningBooking): boolean {
-    const currentWorkload = this.calculateDailyWorkload(
-        booking.getStartTime()
-    );
+        const totalWorkload =
+            this.calculateDailyWorkload(booking.getStartTime()) +
+            booking.getDurationInMinutes();
 
-    const additionalWorkload = booking.getDurationInMinutes();
-
-    return (
-        currentWorkload + additionalWorkload <=
-        this._maxDailyWorkingMinutes
-    );
-}
+        return this.isWithinWorkingHoursLimit(totalWorkload);
+    }
 
 
     private isSameDay(first: Date, second: Date): boolean {
@@ -103,6 +153,26 @@ export class Employee {
             first.getDate() === second.getDate()
         );
     }
+
+
+    public isWithinWorkingHoursLimit(
+        totalMinutes: number
+    ): boolean {
+        return (
+            Number.isFinite(totalMinutes) &&
+            totalMinutes >= 0 &&
+            totalMinutes <= this._maxDailyWorkingMinutes
+        );
+    }
+
+    public hasAssignedBooking(bookingId: number): boolean {
+        return this._assignments.some(
+            booking =>
+                booking.getBookingId() === bookingId &&
+                !booking.isCancelled()
+        );
+    }
+
 
 
 

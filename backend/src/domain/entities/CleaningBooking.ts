@@ -58,6 +58,9 @@ export class CleaningBooking {
     public getDurationInMinutes(): number {
         return (this.endTime.getTime() - this.startTime.getTime()) / (1000 * 60);
     }
+    public getBookingId(): number {
+        return this.id;
+    }
 
 
 
