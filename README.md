@@ -4,10 +4,8 @@ ShiftFlow on selainpohjainen minidemo, joka helpottaa siivoustilausten jakamista
 
 ## Demo ja lähdekoodi
 
-- **Selain-demo:** [Lisää julkaistun Render-palvelun URL tähän]
+- **Selain-demo:** [https://shift-assignment-engine.onrender.com/]
 - **Lähdekoodi:** [GitHub – shift-assignment-engine](https://github.com/hamidaebadi/shift-assignment-engine)
-
-Demo ei edellytä kirjautumista. Kaikki esimerkkitiedot ovat kuvitteellisia, eikä sovelluksella ole yhteyttä Kotovan järjestelmiin.
 
 ## 1. Ratkaistava ongelma
 
@@ -21,10 +19,8 @@ ShiftFlow automatisoi yksiselitteiset työntekijävalinnat ja jättää harkinta
 - Automaattinen tilausten jakaminen soveltuville työntekijöille.
 - Tasatilanteiden tunnistaminen ja ohjaaminen manuaaliseen käsittelyyn.
 - Tilausten manuaalinen osoittaminen, uudelleenosoittaminen ja osoituksen poistaminen.
-- Soveltuvien työntekijöiden näyttäminen ennen manuaalista valintaa.
 - Virhetilanteiden ja osoittamatta jääneiden tilausten näyttäminen.
-- Demon palauttaminen alkuperäiseen tilaan.
-
+- 
 ## 3. Työnjakologiikka
 
 Sovellus käyttää sääntöpohjaista, hybridimuotoista työnjakoa. Tilaukset käsitellään alkamisajan mukaisessa järjestyksessä ja saman alkamisajan tapauksessa tunnisteen mukaisessa järjestyksessä.
@@ -58,7 +54,7 @@ Työkuorma lasketaan osoitettujen töiden kestosta minuutteina. Manuaalisessa os
 
 ### Esimerkkiaineisto
 
-Suunnittelupäivä on 4.12.2026. Ajat esitetään Suomen paikallisessa ajassa.
+Suunnittelupäivä on 4.12.2026
 
 | Tilaus | Aika | Odotettu tulos ensimmäisen suunnittelun jälkeen |
 | --- | --- | --- |
@@ -120,39 +116,60 @@ Domain-kerros sisältää työntekijän (`Employee`), siivoustilauksen (`Cleanin
 
 ## 6. Paikallinen käynnistys
 
+## Sovelluksen käynnistäminen Dockerilla
+
+Docker on suositeltu tapa käynnistää ja kokeilla sovellusta paikallisesti. Sovellus on paketoitu yhteen Docker-konttiin, joka sisältää React-käyttöliittymän, Express-palvelimen sekä työvuorojen automaattisen suunnittelulogiikan.
+
 ### Vaatimukset
 
-- Node.js 22.12 tai uudempi yhteensopiva versio
-- npm ja Git
+- Docker Engine tai Docker Desktop
+- Docker Compose V2
+- Git
+
+Node.js:n tai npm:n erillistä asentamista ei tarvita.
+
+### Käynnistysohjeet
+
+Kloonaa projektin lähdekoodi:
 
 ```bash
 git clone https://github.com/hamidaebadi/shift-assignment-engine.git
 cd shift-assignment-engine
-npm run build
-npm start
 ```
 
-Avaa selaimessa <http://localhost:3000>. Juurihakemiston build-komento asentaa riippuvuudet ja kääntää molemmat sovellukset. Express tarjoilee tuotantokäännetyn React-käyttöliittymän sekä REST-rajapinnan. Tietokantaa tai API-avaimia ei tarvita.
-
-### Kehitystila
-
-Taustajärjestelmä ensimmäisessä terminaalissa:
+Rakenna ja käynnistä sovellus:
 
 ```bash
-cd backend
-npm ci
-npm run dev
+docker compose up --build -d
 ```
 
-Käyttöliittymä toisessa terminaalissa (projektin juuresta):
+Avaa sovellus selaimessa osoitteessa:
+
+http://localhost:3000
+
+Ensimmäinen käynnistys saattaa kestää muutaman minuutin riippuvuuksien lataamisen ja sovelluksen kääntämisen vuoksi.
+
+### Lokit ja sovelluksen pysäyttäminen
+
+Sovelluksen lokien tarkastelu:
 
 ```bash
-cd frontend
-npm ci
-npm run dev
+docker compose logs -f app
 ```
 
-Avaa <http://localhost:5173>. Viten proxy välittää `/api`-pyynnöt taustajärjestelmään porttiin 3000.
+Sovelluksen pysäyttäminen ja kontin poistaminen:
+
+```bash
+docker compose down
+```
+
+### Docker-toteutus
+
+Sovelluksen Dockerfile hyödyntää monivaiheista rakennusprosessia (multi-stage build). Käyttöliittymä ja taustajärjestelmä käännetään erillisissä rakennusvaiheissa, minkä jälkeen lopulliseen Docker-kuvaan kopioidaan ainoastaan käännetty sovellus ja tuotantoympäristössä tarvittavat riippuvuudet.
+
+Sovellus suoritetaan kontissa ilman pääkäyttäjän oikeuksia.
+
+Erillistä tietokantaa tai ympäristömuuttujien määrittämistä ei tarvita. Demoaineisto tallennetaan palvelimen muistiin, joten tehdyt muutokset palautuvat alkuperäiseen tilaan palvelimen uudelleenkäynnistyksen yhteydessä.
 
 ## 7. REST-rajapinta
 
@@ -168,39 +185,14 @@ Avaa <http://localhost:5173>. Viten proxy välittää `/api`-pyynnöt taustajär
 | POST | `/api/reset` | Demon palauttaminen |
 | GET | `/api/health` | Palvelun tilatarkistus |
 
-Esimerkki manuaalisesta osoituksesta:
 
-```bash
-curl -X POST http://localhost:3000/api/bookings/104/assign \
-  -H 'Content-Type: application/json' \
-  -d '{"employeeId":1}'
-```
-
-Virheellinen tai sääntöjen vastainen osoitus hylätään. Rajapinta palauttaa virheestä JSON-muotoisen viestin.
-
-## 8. Julkaisu
-
-Sovellus on suunniteltu julkaistavaksi yhtenä Render Web Service -palveluna GitHubin `master`-haarasta.
-
-| Asetus | Arvo |
-| --- | --- |
-| Runtime | Node |
-| Root Directory | Projektin juuri (kenttä tyhjä) |
-| Build Command | `npm run build` |
-| Start Command | `npm start` |
-| Health Check Path | `/api/health` |
-| TZ | `Europe/Helsinki` |
-| NODE_ENV | `production` |
-
-Palvelin käyttää ympäristömuuttujan `PORT` arvoa, tai paikallisesti oletusporttia 3000. Ilmaisen hosting-palvelun mahdollinen kylmäkäynnistys voi hidastaa ensimmäistä sivulatausta.
-
-## 9. Testaus ja laadunvarmistus
+## 8. Testaus ja laadunvarmistus
 
 Toteutuksessa on huomioitu normaalin työnjaon lisäksi tasatilanteet, saatavuuden puuttuminen, päällekkäiset työt, työaikarajat ja virheelliset manuaaliset osoitukset. Esimerkkiaineisto on suunniteltu havainnollistamaan automaattista työnjakoa, manuaalista käsittelyä ja tilannetta, jossa sopivaa työntekijää ei löydy.
 
-Automaattisia yksikkö- tai integraatiotestejä ei toteutettu aikarajauksen vuoksi. Dokumentaatio ei väitä, että kaikki käyttötapaukset olisi testattu onnistuneesti. Ennen laajempaa käyttöönottoa tulisi varmistaa ainakin työnjakosääntöjen rajatapaukset, rajapinnan virhevastaukset, manuaalisen uudelleenosoituksen eheys sekä käyttöliittymän toiminta selaimessa.
+Automaattisia yksikkö- tai integraatiotestejä ei toteutettu aikarajauksen vuoksi. Dokumentaatio ei väitä, että kaikki käyttötapaukset olisi testattu onnistuneesti.
 
-## 10. Rajaukset ja jatkokehitys
+## 9. Rajaukset ja jatkokehitys
 
 Toteutuksen laajuus on rajattu yhteen toimivaan päivittäisen työnjaon käyttötapaukseen. Keskeiset kompromissit:
 
@@ -211,8 +203,4 @@ Toteutuksen laajuus on rajattu yhteen toimivaan päivittäisen työnjaon käytt�
 - Automaattinen työnjako ei takaa kokonaisoptimaalista ratkaisua, eikä usean osoituksen käsittelyllä ole tietokantatransaktion kaltaista palautusmekanismia.
 - Automaattinen testikattavuus ja käyttöliittymän kattava saavutettavuuden varmistaminen puuttuvat.
 
-Jatkokehityksessä priorisoisin pysyvän tietokannan, työnjakosääntöjen automatisoidut testit, käyttäjäkohtaisen tilan sekä siirtymäaikojen huomioimisen. Nämä parantaisivat luotettavuutta ja käytännön soveltuvuutta todelliseen siivoustyön suunnitteluun.
 
-## 11. Tietosuoja
-
-Sovellus on erillinen demonstraatioympäristö. Se ei sisällä oikeita asiakas- tai työntekijätietoja, luottamuksellista aineistoa eikä integraatioita Kotovan järjestelmiin. Julkiseen demoon ei tule syöttää henkilötietoja tai muuta luottamuksellista tietoa.
