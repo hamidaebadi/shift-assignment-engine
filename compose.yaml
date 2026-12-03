@@ -1,0 +1,19 @@
+
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+
+    image: shift-assignment-engine:latest
+    container_name: shift-assignment-engine
+
+    ports:
+      - "3000:3000"
+
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      TZ: Europe/Helsinki
+
+    restart: unless-stopped
