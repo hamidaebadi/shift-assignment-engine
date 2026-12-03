@@ -1,4 +1,4 @@
-export class Availability {
+export class AvailabilityPeriod {
     constructor(
         public id: number,
         public employeeId: number,
@@ -12,8 +12,8 @@ export class Availability {
         employeeId: number,
         startTime: Date, 
         endTime: Date
-    ): Availability {
-        return new Availability(
+    ): AvailabilityPeriod {
+        return new AvailabilityPeriod(
             id,
             employeeId,
             startTime, 
@@ -29,4 +29,13 @@ export class Availability {
     public getEndTime(): Date {
         return this.endTime;
     }
+
+    public covers(startTime: Date, endTime: Date): boolean {
+    return (
+        this.startTime <= startTime &&
+        this.endTime >= endTime
+    );
+}
+
+
 }

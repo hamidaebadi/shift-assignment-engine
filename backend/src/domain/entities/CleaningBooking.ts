@@ -1,14 +1,16 @@
+
 export class CleaningBooking {
     constructor(
         public id: number,
         public employeeId: number,
         public startTime: Date, 
         public endTime: Date,
-        public status: string,
+        public status: 'PENDING' | 'ASSIGNED' | 'CANCELLED' | 'COMPLETED',
         public cleaningType: string,
         public location: string,
         public notes: string,
         public customerDetails: string,
+
 
     ) 
     {}
@@ -18,7 +20,7 @@ export class CleaningBooking {
         employeeId: number,
         startTime: Date, 
         endTime: Date,
-        status: string,
+        status: 'PENDING' | 'ASSIGNED' | 'CANCELLED' | 'COMPLETED',
         cleaningType: string,
         location: string,
         notes: string,
@@ -36,6 +38,27 @@ export class CleaningBooking {
             customerDetails
         );
     }
+
+    public overlapsWith(otherBooking: CleaningBooking): boolean {
+        return this.startTime < otherBooking.endTime && this.endTime > otherBooking.startTime;
+    }
+
+    public isCancelled(): boolean {
+        return this.status === 'CANCELLED';
+    }
+
+    public isActive(): boolean {
+        return this.status === 'PENDING' || this.status === 'ASSIGNED';
+    }
+
+    public getStartTime(): Date {
+        return this.startTime;
+    }
+
+    public getDurationInMinutes(): number {
+        return (this.endTime.getTime() - this.startTime.getTime()) / (1000 * 60);
+    }
+
 
 
 
